@@ -1,5 +1,3 @@
-
-
 # Advanced AI Engine Implementation - ai_engine/ml_models.py
 import numpy as np
 import pandas as pd
@@ -849,14 +847,24 @@ def retrain_ai_models():
         # fraud_detector.retrain_models()  # Would implement if needed
         
         # Retrain price prediction models
-        price_predictor = AdvancedPrice <h2 class="text-5xl font-black text-white mb-6">
-                    Powered by <span class="gradient-text">Next-Gen AI</span>
-                </h2>
-                <p class="text-xl text-gray-300 max-w-3xl mx-auto">
-                    Experience the most advanced artificial intelligence algorithms that make trading smarter, safer, and more profitable.
-                </p>
-            </div>
+        price_predictor = AdvancedPricePredictionEngine()
+        categories = ['motors', 'property', 'electronics', 'fashion']
+        for category in categories:
+            price_predictor.train_category_model(category)
 
+        logger.info("AI model retraining completed successfully")
+
+        return {
+            'success': True,
+            'retrained_at': timezone.now().isoformat(),
+            'models_updated': ['recommendation', 'fraud_detection', 'price_prediction']
+        }
+
+    except Exception as exc:
+        logger.error(f"AI model retraining failed: {exc}")
+        return {'success': False, 'error': str(exc)}
+
+HTML_SECTION_AI_FEATURES_CONT = """
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
                 <!-- AI Features List -->
                 <div class="space-y-8">
@@ -1008,7 +1016,7 @@ def retrain_ai_models():
             </div>
         </div>
     </section>
-
+    
     <!-- Live Statistics & Real-time Data -->
     <section class="py-24 relative">
         <div class="max-w-7xl mx-auto px-4">
@@ -2599,12 +2607,17 @@ def retrain_ai_models():
 
     {% block extra_js %}{% endblock %}
 </body>
-</html>
+ 
 
 # Enhanced Homepage - templates/index.html
+
+# Enhanced Homepage - templates/index.html
+HTML_TEMPLATES_INDEX = """
 {% extends 'base.html' %}
 
-{% block title %}Trade India - India's Most Advanced AI-Powered Marketplace{% endblock %}        .shimmer::before {
+{% block title %}Trade India - India\'s Most Advanced AI-Powered Marketplace{% endblock %}
+<style>
+        .shimmer::before {
             content: '';
             position: absolute;
             top: 0;
@@ -3133,24 +3146,14 @@ def retrain_ai_models():
                             <img src="/static/images/app-store.png" alt="Download on App Store" class="h-8">
                         </a>
                         <a href="#" class="glass rounded-lg p-3 hover:bg-white hover:bg-opacity-10 transition-all">
-                            <img src="/static/images/google-play.png"    class Meta:
-        abstract = True
-        ordering = ['-promotion_level', '-is_featured', '-ai_score', '-published_at']
-        indexes = [
-            models.Index(fields=['status', 'is_featured', 'published_at']),
-            models.Index(fields=['category', 'location', 'status']),
-            models.Index(fields=['price', 'condition', 'status']),
-            models.Index(fields=['ai_score', 'is_ai_verified']),
-            models.Index(fields=['view_count', 'favorite_count']),
-            models.Index(fields=['coordinates']),
-        ]
-    
-    def __str__(self):
-        return f"{self.title} - ₹{self.price:,.0f}"
-    
-    @property
-    def is_available(self):
-        return self.status == 'active' and not self.is_deleted
+                            <img src="/static/images/google-play.png" alt="Get it on Google Play" class="h-8">
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+"""
 
 class ListingImage(TimestampedModel):
     """Enhanced image model for listings"""
@@ -3687,7 +3690,8 @@ class AIRecommendation(TimestampedModel):
             models.Index(fields=['confidence_score', 'was_clicked']),
         ]
 
-# Enhanced Templates - templates/base.html
+HTML_TEMPLATES_BASE = """
+<!-- Enhanced Templates - templates/base.html -->
 <!DOCTYPE html>
 <html lang="en" class="h-full">
 <head>
@@ -4198,6 +4202,7 @@ from django.urls import reverse
 from imagekit.models import ProcessedImageField, ImageSpecField
 from imagekit.processors import ResizeToFit, ResizeToFill
 from taggit.managers import TaggableManager
+"""
 import uuid
 from datetime import datetime
 
@@ -4313,6 +4318,9 @@ from django.contrib.gis.db import models as gis_models
 from django.core.validators import MinValueValidator, MaxValueValidator
 from phonenumber_field.modelfields import PhoneNumberField
 from core.models import TimestampedModel, SoftDeleteModel
+from imagekit.models import ProcessedImageField
+from imagekit.processors import ResizeToFill
+from taggit.managers import TaggableManager
 import uuid
 
 class User(AbstractUser, TimestampedModel, SoftDeleteModel):
@@ -4585,23 +4593,27 @@ class BaseListing(TimestampedModel, SoftDeleteModel):
     published_at = models.DateTimeField(null=True, blank=True, db_index=True)
     expires_at = models.DateTimeField(null=True, blank=True, db_index=True)
     last_renewed_at = models.DateTimeField(null=True, blank=True)
-    # Retrain price prediction models
-        price_predictor = AdvancedPricePredictionEngine()
-        categories = ['motors', 'property', 'electronics', 'fashion']
-        for category in categories:
-            price_predictor.train_category_model(category)
-        
-        logger.info("AI model retraining completed successfully")
-        
-        return {
-            'success': True,
-            'retrained_at': timezone.now().isoformat(),
-            'models_updated': ['recommendation', 'fraud_detection', 'price_prediction']
-        }
-        
-    except Exception as exc:
-        logger.error(f"AI model retraining failed: {exc}")
-        return {'success': False, 'error': str(exc)}
+
+    class Meta:
+        abstract = True
+        ordering = ['-promotion_level', '-is_featured', '-ai_score', '-published_at']
+        indexes = [
+            models.Index(fields=['status', 'is_featured', 'published_at']),
+            models.Index(fields=['category', 'location', 'status']),
+            models.Index(fields=['price', 'condition', 'status']),
+            models.Index(fields=['ai_score', 'is_ai_verified']),
+            models.Index(fields=['view_count', 'favorite_count']),
+            models.Index(fields=['coordinates']),
+        ]
+    
+    def __str__(self):
+        return f"{self.title} - ₹{self.price:,.0f}"
+    
+    @property
+    def is_available(self):
+        return self.status == 'active' and not self.is_deleted
+
+"""
 
 def calculate_overall_ai_score(fraud_analysis, price_analysis):
     """Calculate overall AI score from different analyses"""
